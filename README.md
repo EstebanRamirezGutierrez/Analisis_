@@ -1,4 +1,4 @@
-# 🧠 NLP – Análisis de Sentimientos con Backpropagation
+# NLP Análisis de Sentimientos con Backpropagation
 
 Sistema de análisis de sentimientos en reseñas de películas usando redes neuronales artificiales entrenadas con backpropagation sobre el dataset **IMDB (50.000 reseñas)**. Compara dos arquitecturas MLP e incluye visualización de palabras clave influyentes.
 
@@ -7,7 +7,7 @@ Sistema de análisis de sentimientos en reseñas de películas usando redes neur
 
 ---
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 | # | Función | Descripción |
 |---|---|---|
@@ -18,14 +18,14 @@ Sistema de análisis de sentimientos en reseñas de películas usando redes neur
 
 ---
 
-## 🏗️ Arquitecturas de los Modelos
+## Arquitecturas de los Modelos
 
-### Modelo A – MLP Simple (Baseline)
+### Modelo A MLP Simple (Baseline)
 ```
 Embedding(10000, 16) → GlobalAveragePooling1D → Dense(16, relu) → Dense(1, sigmoid)
 ```
 
-### Modelo B – MLP Profundo (Enhanced)
+### Modelo B MLP Profundo (Enhanced)
 ```
 Embedding(10000, 32) → GlobalAveragePooling1D → Dense(64, relu) → Dropout(0.3) → Dense(32, relu) → Dense(1, sigmoid)
 ```
@@ -38,7 +38,7 @@ Ambos modelos son entrenados con:
 
 ---
 
-## 🛠️ Stack Tecnológico
+## Stack Tecnológico
 
 | Capa | Tecnología |
 |---|---|
@@ -50,7 +50,7 @@ Ambos modelos son entrenados con:
 
 ---
 
-## 📁 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 nlp-sentimientos/
@@ -63,9 +63,9 @@ nlp-sentimientos/
 
 ---
 
-## 🚀 Instalación y Ejecución
+## Instalación y Ejecución
 
-### Opción 1 – Con Docker (recomendado)
+### Opción 1 Con Docker (recomendado)
 
 ```bash
 # Clonar el repositorio
@@ -83,7 +83,7 @@ Abrir en el navegador: `http://localhost:3003/nlp-sentimientos/`
 
 ---
 
-### Opción 2 – Sin Docker
+### Opción 2 Sin Docker
 
 ```bash
 # Clonar el repositorio
@@ -101,7 +101,7 @@ Abrir en el navegador: `http://localhost:3003/nlp-sentimientos/`
 
 ---
 
-## 📖 Cómo Usar la Aplicación
+## Cómo Usar la Aplicación
 
 ### 1. Entrenar los modelos
 - Ajusta el número de épocas (2–15) con el slider
@@ -124,7 +124,7 @@ Abrir en el navegador: `http://localhost:3003/nlp-sentimientos/`
 
 ---
 
-## 🔌 API REST
+## API REST
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -135,7 +135,7 @@ Abrir en el navegador: `http://localhost:3003/nlp-sentimientos/`
 | `GET` | `/nlp-sentimientos/history` | Obtiene el historial de predicciones |
 | `DELETE` | `/nlp-sentimientos/history` | Limpia el historial |
 
-### Ejemplo – Predicción
+### Ejemplo Predicción
 
 **Request:**
 ```bash
@@ -160,7 +160,7 @@ curl -X POST http://localhost:3003/nlp-sentimientos/predict \
 
 ---
 
-## ⚙️ Funcionamiento Interno – Backpropagation
+## Funcionamiento Interno Backpropagation
 
 1. **Tokenización:** El texto se convierte a minúsculas y cada palabra se mapea a su índice en el vocabulario IMDB (10.000 palabras más frecuentes).
 2. **Padding:** La secuencia de índices se ajusta a exactamente 200 tokens (recorte o relleno con ceros).
@@ -170,7 +170,7 @@ curl -X POST http://localhost:3003/nlp-sentimientos/predict \
 
 ---
 
-## 📊 Resultados Típicos (5 épocas, IMDB)
+## Resultados Típicos (5 épocas, IMDB)
 
 | Métrica | Modelo A (Simple) | Modelo B (Profundo) |
 |---|---|---|
@@ -181,7 +181,7 @@ curl -X POST http://localhost:3003/nlp-sentimientos/predict \
 
 ---
 
-## 📚 Referencias
+## Referencias
 
 - Maas et al. (2011). *Learning word vectors for sentiment analysis*. ACL.
 - Goodfellow et al. (2016). *Deep Learning*. MIT Press.
@@ -190,6 +190,6 @@ curl -X POST http://localhost:3003/nlp-sentimientos/predict \
 
 ---
 
-## 📝 Licencia
+## Licencia
 
 Proyecto académico – CORHUILA 2026. Uso educativo.
