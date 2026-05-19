@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Sentimientos – CORHUILA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .bg-gray-750 { background-color: #2d3748; }
+  .spinner { border: 3px solid #374151; border-top-color: #818cf8; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .word-chip { display: inline-block; border-radius: 4px; padding: 1px 4px; margin: 2px; line-height: 1.8; cursor: default; font-size: 0.95rem; }
+</style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+
+<div class="bg-gradient-to-r from-indigo-900 to-purple-900 border-b border-indigo-700 px-6 py-4 shadow-lg">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold tracking-tight">🧠 NLP – Análisis de Sentimientos</h1>
+      <p class="text-indigo-300 text-xs mt-0.5">Backpropagation · Dataset IMDB · CORHUILA Ingeniería de Sistemas 2026</p>
+    </div>
+    <a href="/" class="text-indigo-300 hover:text-white text-sm transition">← Módulos</a>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+  
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-700">
+    <h2 class="text-lg font-semibold mb-1">1. Entrenamiento de Modelos</h2>
+    <p class="text-gray-400 text-xs mb-4">Compara dos arquitecturas MLP entrenadas con backpropagation sobre el dataset IMDB (50 000 reseñas de películas).</p>
+
+    
+    <div class="flex flex-wrap items-center gap-5 mb-5">
+      <div>
+        <label class="text-sm text-gray-400">Épocas de entrenamiento: <span id="epochsVal" class="text-white font-bold">5</span></label>
+        <input type="range" id="epochs" min="2" max="15" value="5"
+          class="block mt-2 w-48 accent-indigo-500"
+          oninput="document.getElementById('epochsVal').textContent=this.value">
+      </div>
+      <button id="trainBtn" onclick="startTraining()"
+        class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md">
+        ▶ Entrenar Modelos
+      </button>
+      <div id="trainStatus" class="hidden flex items-center gap-2 text-indigo-300 text-sm">
+        <div class="spinner"></div>
+        <span id="trainMsg">Iniciando entrenamiento...</span>
+      </div>
+    </div>
+
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+      
+      <div class="bg-gray-900 border border-blue-800 rounded-xl p-4">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <h3 class="font-semibold text-blue-400">Modelo A — MLP Simple</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Embedding(16) → AvgPool → Dense(16) → Dense(1)</p>
+          </div>
+          <span class="text-xs bg-blue-900 text-blue-300 px-2 py-0.5 rounded-full">Baseline</span>
+        </div>
+        <div id="metricsA" class="hidden grid grid-cols-2 gap-2 mt-3 text-sm">
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Accuracy</div>
+            <div id="accA" class="text-green-400 font-bold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">F1 Score</div>
+            <div id="f1A" class="text-blue-400 font-bold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Precision</div>
+            <div id="precA" class="font-semibold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Recall</div>
+            <div id="recA" class="font-semibold text-lg"></div>
+          </div>
+        </div>
+        <div id="metricsAEmpty" class="text-gray-600 text-xs mt-2">Entrena para ver métricas</div>
+      </div>
+
+      
+      <div class="bg-gray-900 border border-purple-800 rounded-xl p-4">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <h3 class="font-semibold text-purple-400">Modelo B — MLP Profundo</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Embedding(32) → AvgPool → Dense(64) → Dropout → Dense(32) → Dense(1)</p>
+          </div>
+          <span class="text-xs bg-purple-900 text-purple-300 px-2 py-0.5 rounded-full">Enhanced</span>
+        </div>
+        <div id="metricsB" class="hidden grid grid-cols-2 gap-2 mt-3 text-sm">
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Accuracy</div>
+            <div id="accB" class="text-green-400 font-bold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">F1 Score</div>
+            <div id="f1B" class="text-purple-400 font-bold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Precision</div>
+            <div id="precB" class="font-semibold text-lg"></div>
+          </div>
+          <div class="bg-gray-800 rounded-lg p-2">
+            <div class="text-gray-500 text-xs">Recall</div>
+            <div id="recB" class="font-semibold text-lg"></div>
+          </div>
+        </div>
+        <div id="metricsBEmpty" class="text-gray-600 text-xs mt-2">Entrena para ver métricas</div>
+      </div>
+    </div>
+
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h4 class="text-sm text-gray-400 mb-3 text-center font-medium">Accuracy por Época</h4>
+        <canvas id="chartAcc" height="220"></canvas>
+      </div>
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h4 class="text-sm text-gray-400 mb-3 text-center font-medium">Loss (Pérdida) por Época</h4>
+        <canvas id="chartLoss" height="220"></canvas>
+      </div>
+    </div>
+
+    
+    <div id="cmSection" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h4 class="text-sm text-gray-400 mb-3 font-medium">Matriz de Confusión — Modelo A</h4>
+        <div id="cmA"></div>
+      </div>
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h4 class="text-sm text-gray-400 mb-3 font-medium">Matriz de Confusión — Modelo B</h4>
+        <div id="cmB"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-700">
+    <h2 class="text-lg font-semibold mb-1">2. Análisis de Texto</h2>
+    <p class="text-gray-400 text-xs mb-4">Escribe una reseña de película en inglés y analiza el sentimiento detectado por cada modelo.</p>
+
+    <textarea id="inputText" rows="4"
+      placeholder="Ej: This movie was absolutely amazing! The performances were brilliant and the story was deeply moving..."
+      class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-sm resize-none focus:outline-none focus:border-indigo-500 transition placeholder-gray-600"></textarea>
+
+    <div class="flex flex-wrap gap-3 mt-3">
+      <button onclick="analyzeText()"
+        class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow">
+        🔍 Analizar Sentimiento
+      </button>
+      <button onclick="loadExample(1)"
+        class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-xl text-sm transition">
+        😊 Ejemplo Positivo
+      </button>
+      <button onclick="loadExample(0)"
+        class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-xl text-sm transition">
+        😞 Ejemplo Negativo
+      </button>
+    </div>
+
+    
+    <div id="predResult" class="hidden mt-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        
+        <div id="cardA" class="border rounded-xl p-5 text-center transition-all">
+          <div class="text-xs text-gray-400 mb-1">Modelo A — MLP Simple</div>
+          <div id="labelA" class="text-3xl font-extrabold mb-2"></div>
+          <div id="confAText" class="text-sm text-gray-400 mb-3"></div>
+          <div class="bg-gray-900 rounded-full h-3 overflow-hidden">
+            <div id="barA" class="h-3 rounded-full transition-all duration-700"></div>
+          </div>
+        </div>
+        
+        <div id="cardB" class="border rounded-xl p-5 text-center transition-all">
+          <div class="text-xs text-gray-400 mb-1">Modelo B — MLP Profundo</div>
+          <div id="labelB" class="text-3xl font-extrabold mb-2"></div>
+          <div id="confBText" class="text-sm text-gray-400 mb-3"></div>
+          <div class="bg-gray-900 rounded-full h-3 overflow-hidden">
+            <div id="barB" class="h-3 rounded-full transition-all duration-700"></div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="bg-gray-900 rounded-xl p-5">
+        <h4 class="text-sm font-medium text-gray-300 mb-2">Palabras Clave — Influencia en la Predicción</h4>
+        <div class="flex flex-wrap gap-4 text-xs text-gray-500 mb-3">
+          <span><span style="background:rgba(34,197,94,0.4);padding:1px 6px;border-radius:4px">palabra</span> impulsa hacia positivo</span>
+          <span><span style="background:rgba(239,68,68,0.4);padding:1px 6px;border-radius:4px">palabra</span> impulsa hacia negativo</span>
+          <span>Intensidad = magnitud del efecto (ablación)</span>
+        </div>
+        <div id="wordHighlight" class="leading-9 text-base"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-700">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h2 class="text-lg font-semibold">3. Historial de Predicciones</h2>
+        <p class="text-gray-400 text-xs mt-0.5">Últimas 20 predicciones de esta sesión.</p>
+      </div>
+      <button onclick="clearHistory()"
+        class="text-sm text-red-400 hover:text-red-300 border border-red-800 hover:border-red-600 px-3 py-1.5 rounded-lg transition">
+        🗑 Limpiar
+      </button>
+    </div>
+    <div id="historyEmpty" class="text-gray-600 text-sm text-center py-8">
+      No hay predicciones aún. Analiza un texto para empezar.
+    </div>
+    <div id="historyTable" class="hidden overflow-x-auto rounded-xl">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-gray-400 bg-gray-900 text-xs uppercase tracking-wide">
+            <th class="text-left px-4 py-3 rounded-tl-xl">Hora</th>
+            <th class="text-left px-4 py-3">Texto analizado</th>
+            <th class="text-center px-4 py-3">Modelo A</th>
+            <th class="text-center px-4 py-3 rounded-tr-xl">Modelo B</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody" class="divide-y divide-gray-700"></tbody>
+      </table>
+    </div>
+  </div>
+
+  
+  <div class="bg-gray-800/50 rounded-2xl p-5 border border-gray-700 text-xs text-gray-400 space-y-2">
+    <h3 class="text-sm font-medium text-gray-300">¿Cómo funciona? — Backpropagation en NLP</h3>
+    <p><strong class="text-gray-200">1. Tokenización:</strong> Cada palabra se convierte en un índice numérico según el vocabulario IMDB (10 000 palabras más frecuentes).</p>
+    <p><strong class="text-gray-200">2. Embedding:</strong> Cada token se mapea a un vector de baja dimensión que la red <em>aprende</em> durante el entrenamiento mediante backpropagation.</p>
+    <p><strong class="text-gray-200">3. Pooling:</strong> GlobalAveragePooling1D promedia todos los vectores de la secuencia, generando una representación fija del texto completo.</p>
+    <p><strong class="text-gray-200">4. Capas Dense:</strong> La red aplica transformaciones lineales + activaciones ReLU. El gradiente se propaga hacia atrás (backpropagation) actualizando todos los pesos con Adam optimizer.</p>
+    <p><strong class="text-gray-200">5. Importancia de palabras:</strong> Se usa ablación: se elimina cada palabra y se mide cuánto cambia la predicción → palabras con mayor cambio son las más influyentes.</p>
+  </div>
+
+</div>
+
+<script>
+const BASE = '/nlp-sentimientos';
+let chartAcc = null, chartLoss = null;
+let pollInterval = null;
+
+const EXAMPLES = {
+  1: "This movie is absolutely wonderful! The performances are outstanding and the story is deeply moving. I was on the edge of my seat the entire time. The director created something truly special. Highly recommended to everyone.",
+  0: "This film was a complete disaster. The plot made absolutely no sense and the acting was terrible throughout. I wasted two hours of my life and left the theater deeply disappointed. Avoid at all costs."
+};
+
+function loadExample(type) {
+  document.getElementById('inputText').value = EXAMPLES[type];
+}
+
+async function startTraining() {
+  const epochs = parseInt(document.getElementById('epochs').value);
+  document.getElementById('trainBtn').disabled = true;
+  document.getElementById('trainBtn').classList.add('opacity-50');
+  document.getElementById('trainStatus').classList.remove('hidden');
+  document.getElementById('trainMsg').textContent = 'Descargando dataset IMDB...';
+
+  try {
+    const r = await fetch(`${BASE}/train`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({epochs})
+    });
+    const d = await r.json();
+    if (d.status === 'started' || d.status === 'already_training') {
+      document.getElementById('trainMsg').textContent = 'Entrenando redes neuronales... (1-3 min)';
+      pollTraining();
+    }
+  } catch(e) {
+    alert('Error al iniciar entrenamiento: ' + e.message);
+    resetTrainBtn();
+  }
+}
+
+function pollTraining() {
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    try {
+      const r = await fetch(`${BASE}/train-status`);
+      const d = await r.json();
+      if (d.status === 'done') {
+        clearInterval(pollInterval);
+        document.getElementById('trainMsg').textContent = '✓ Entrenamiento completado';
+        setTimeout(() => document.getElementById('trainStatus').classList.add('hidden'), 2000);
+        resetTrainBtn();
+        renderResults(d.results);
+      } else if (d.status === 'error') {
+        clearInterval(pollInterval);
+        alert('Error en entrenamiento: ' + d.error);
+        resetTrainBtn();
+      }
+    } catch(e) { /* retry */ }
+  }, 3000);
+}
+
+function resetTrainBtn() {
+  document.getElementById('trainBtn').disabled = false;
+  document.getElementById('trainBtn').classList.remove('opacity-50');
+}
+
+function renderResults(data) {
+  const epochs = data.simple.history.acc.length;
+  const labels = Array.from({length: epochs}, (_, i) => `Época ${i+1}`);
+
+  if (chartAcc) chartAcc.destroy();
+  if (chartLoss) chartLoss.destroy();
+
+  const baseOpts = {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: '#9ca3af', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#6b7280', font: {size: 10} }, grid: { color: '#1f2937' } },
+      y: { ticks: { color: '#6b7280', font: {size: 10} }, grid: { color: '#1f2937' } }
+    }
+  };
+
+  chartAcc = new Chart(document.getElementById('chartAcc'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'A entrenamiento', data: data.simple.history.acc, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.05)', tension: 0.4, pointRadius: 3 },
+        { label: 'A validación',   data: data.simple.history.val_acc, borderColor: '#60a5fa', borderDash: [5,4], backgroundColor: 'transparent', tension: 0.4, pointRadius: 3 },
+        { label: 'B entrenamiento', data: data.deep.history.acc, borderColor: '#c084fc', backgroundColor: 'rgba(192,132,252,0.05)', tension: 0.4, pointRadius: 3 },
+        { label: 'B validación',    data: data.deep.history.val_acc, borderColor: '#c084fc', borderDash: [5,4], backgroundColor: 'transparent', tension: 0.4, pointRadius: 3 }
+      ]
+    },
+    options: { ...baseOpts, scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 0.5, max: 1 } } }
+  });
+
+  chartLoss = new Chart(document.getElementById('chartLoss'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'A entrenamiento', data: data.simple.history.loss, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.05)', tension: 0.4, pointRadius: 3 },
+        { label: 'A validación',    data: data.simple.history.val_loss, borderColor: '#60a5fa', borderDash: [5,4], backgroundColor: 'transparent', tension: 0.4, pointRadius: 3 },
+        { label: 'B entrenamiento', data: data.deep.history.loss, borderColor: '#c084fc', backgroundColor: 'rgba(192,132,252,0.05)', tension: 0.4, pointRadius: 3 },
+        { label: 'B validación',    data: data.deep.history.val_loss, borderColor: '#c084fc', borderDash: [5,4], backgroundColor: 'transparent', tension: 0.4, pointRadius: 3 }
+      ]
+    },
+    options: baseOpts
+  });
+
+  const ms = data.simple.metrics, md = data.deep.metrics;
+  setMetrics('A', ms, 'text-blue-400');
+  setMetrics('B', md, 'text-purple-400');
+
+  document.getElementById('cmA').innerHTML = buildCM(ms.cm, 'blue');
+  document.getElementById('cmB').innerHTML = buildCM(md.cm, 'purple');
+  document.getElementById('cmSection').classList.remove('hidden');
+}
+
+function setMetrics(key, m, f1cls) {
+  document.getElementById(`acc${key}`).textContent = (m.accuracy * 100).toFixed(1) + '%';
+  document.getElementById(`f1${key}`).textContent = m.f1.toFixed(3);
+  document.getElementById(`f1${key}`).className = 'font-bold text-lg ' + f1cls;
+  document.getElementById(`prec${key}`).textContent = m.precision.toFixed(3);
+  document.getElementById(`rec${key}`).textContent = m.recall.toFixed(3);
+  document.getElementById(`metrics${key}`).classList.remove('hidden');
+  document.getElementById(`metrics${key}Empty`).classList.add('hidden');
+}
+
+function buildCM(cm, color) {
+  const labels = ['NEGATIVO', 'POSITIVO'];
+  let h = '<div class="text-xs">';
+  h += '<div class="flex gap-1 mb-1"><div class="w-20"></div>';
+  labels.forEach(l => h += `<div class="flex-1 text-center text-gray-400 font-semibold">Real<br>${l.slice(0,3)}</div>`);
+  h += '</div>';
+  cm.forEach((row, i) => {
+    h += `<div class="flex gap-1 mb-1"><div class="w-20 text-right text-gray-400 font-semibold pr-2 flex items-center justify-end">Pred<br>${labels[i].slice(0,3)}</div>`;
+    row.forEach((val, j) => {
+      const ok = i === j;
+      const cls = ok ? `bg-${color}-900 text-${color}-300 font-bold` : 'bg-red-900/40 text-red-300';
+      h += `<div class="flex-1 text-center ${cls} rounded-lg py-3">${val.toLocaleString()}</div>`;
+    });
+    h += '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+async function analyzeText() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) { alert('Escribe un texto para analizar.'); return; }
+
+  try {
+    const r = await fetch(`${BASE}/predict`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text})
+    });
+    const d = await r.json();
+    if (d.error) { alert(d.error); return; }
+    renderPred(d);
+    loadHistory();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+function renderPred(d) {
+  document.getElementById('predResult').classList.remove('hidden');
+
+  setCard('A', d.simple, 'blue');
+  setCard('B', d.deep, 'purple');
+
+  const maxScore = Math.max(...d.words.map(w => w.score), 0.001);
+  const wordHTML = d.words.map(w => {
+    const opacity = Math.min(w.score / maxScore, 1);
+    if (opacity < 0.06) return `<span class="word-chip">${w.word}</span>`;
+    const isPos = w.delta > 0;
+    const alpha = (opacity * 0.75).toFixed(2);
+    const bg = isPos
+      ? `rgba(34,197,94,${alpha})`
+      : `rgba(239,68,68,${alpha})`;
+    const pct = (w.score * 100).toFixed(2);
+    return `<span class="word-chip" style="background:${bg}" title="${w.word}: influencia ${pct}%">${w.word}</span>`;
+  }).join('');
+
+  const allWords = document.getElementById('inputText').value.trim().split(/\s+/);
+  const rest = allWords.slice(d.words.length).map(w => `<span class="word-chip">${w}</span>`).join('');
+  document.getElementById('wordHighlight').innerHTML = wordHTML + rest;
+}
+
+function setCard(key, data, color) {
+  const isPos = data.label === 'POSITIVO';
+  const conf = data.confidence;
+  document.getElementById(`label${key}`).textContent = data.label;
+  document.getElementById(`label${key}`).className = 'text-3xl font-extrabold mb-2 ' + (isPos ? 'text-green-400' : 'text-red-400');
+  document.getElementById(`conf${key}Text`).textContent = (conf * 100).toFixed(1) + '% de confianza';
+  document.getElementById(`card${key}`).className = 'border rounded-xl p-5 text-center transition-all ' +
+    (isPos ? 'border-green-700 bg-green-900/20' : 'border-red-700 bg-red-900/20');
+  const bar = document.getElementById(`bar${key}`);
+  bar.style.width = (conf * 100) + '%';
+  bar.className = 'h-3 rounded-full transition-all duration-700 ' + (isPos ? 'bg-green-500' : 'bg-red-500');
+}
+
+async function loadHistory() {
+  const r = await fetch(`${BASE}/history`);
+  const data = await r.json();
+  if (!data.length) {
+    document.getElementById('historyEmpty').classList.remove('hidden');
+    document.getElementById('historyTable').classList.add('hidden');
+    return;
+  }
+  document.getElementById('historyEmpty').classList.add('hidden');
+  document.getElementById('historyTable').classList.remove('hidden');
+  document.getElementById('historyBody').innerHTML = data.map(e => {
+    const la = e.simple.label, lb = e.deep.label;
+    const ca = la === 'POSITIVO', cb = lb === 'POSITIVO';
+    const confA = (e.simple.confidence * 100).toFixed(0);
+    const confB = (e.deep.confidence * 100).toFixed(0);
+    return `<tr class="hover:bg-gray-700/40 transition">
+      <td class="px-4 py-3 text-gray-500 whitespace-nowrap text-xs">${e.timestamp}</td>
+      <td class="px-4 py-3 text-gray-300 text-xs max-w-xs">
+        <span class="block truncate" title="${e.text}">${e.text.substring(0, 90)}${e.text.length > 90 ? '…' : ''}</span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="text-xs font-semibold px-2 py-1 rounded-full ${ca ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}">${la}</span>
+        <span class="block text-gray-500 text-xs mt-0.5">${confA}%</span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="text-xs font-semibold px-2 py-1 rounded-full ${cb ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}">${lb}</span>
+        <span class="block text-gray-500 text-xs mt-0.5">${confB}%</span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function clearHistory() {
+  await fetch(`${BASE}/history`, {method: 'DELETE'});
+  loadHistory();
+}
+
+loadHistory();
+</script>
+</body>
+</html>
